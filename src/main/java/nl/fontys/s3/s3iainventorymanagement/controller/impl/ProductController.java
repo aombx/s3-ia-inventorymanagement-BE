@@ -39,7 +39,7 @@ public class ProductController {
         service.deleteProduct(code);
         return ResponseEntity.noContent().build();
     }
-    @PutMapping({"code"})
+    @PutMapping("{code}")
     public ResponseEntity<ProductDto> updateProduct(@RequestBody ProductDto productDto) {
         ProductDomain ProductDomain = ProductConvertor.toBusinessDto(productDto);
         ProductDomain = service.updateProduct(ProductDomain);
