@@ -10,8 +10,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProductDto {
+    private long id;
     private String code;
     private String name;
     private double price;
-    private Integer quantity;
+    private String description;
+    private String category;
 }

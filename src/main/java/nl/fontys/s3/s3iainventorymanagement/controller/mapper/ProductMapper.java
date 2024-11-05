@@ -1,0 +1,56 @@
+package nl.fontys.s3.s3iainventorymanagement.controller.mapper;
+
+import nl.fontys.s3.s3iainventorymanagement.domain.Product;
+import nl.fontys.s3.s3iainventorymanagement.controller.dtos.ProductDto;
+import nl.fontys.s3.s3iainventorymanagement.presistance.entity.ProductEntity;
+
+public class ProductMapper {
+
+    // Convert ProductEntity to Product
+    public static Product toDomainFromEntity(ProductEntity entity) {
+        return Product.builder()
+                .id(entity.getId())
+                .code(entity.getCode())
+                .name(entity.getName())
+                .description(entity.getDescription())
+                .category(entity.getCategory())
+                .price(entity.getPrice())
+                .build();
+    }
+
+    // Convert Product to ProductEntity
+    public static ProductEntity toEntityFromDomain(Product product) {
+        return ProductEntity.builder()
+                .id(product.getId())
+                .code(product.getCode())
+                .name(product.getName())
+                .description(product.getDescription())
+                .category(product.getCategory())
+                .price(product.getPrice())
+                .build();
+    }
+
+    // Convert ProductDTO to Product
+    public static Product toDomainFromDto(ProductDto dto) {
+        return Product.builder()
+                .id(dto.getId())
+                .code(dto.getCode())
+                .name(dto.getName())
+                .description(dto.getDescription())
+                .category(dto.getCategory())
+                .price(dto.getPrice())
+                .build();
+    }
+
+    // Convert Product to ProductDTO
+    public static ProductDto toDtoFromDomain(Product product) {
+        return new ProductDto(
+                product.getId(),
+                product.getCode(),
+                product.getName(),
+                product.getPrice(),
+                product.getCategory(),
+                product.getDescription()
+        );
+    }
+}

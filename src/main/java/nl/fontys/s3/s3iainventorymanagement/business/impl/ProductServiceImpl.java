@@ -1,44 +1,56 @@
 package nl.fontys.s3.s3iainventorymanagement.business.impl;
-
 import lombok.AllArgsConstructor;
 import nl.fontys.s3.s3iainventorymanagement.business.ProductService;
-import nl.fontys.s3.s3iainventorymanagement.business.domain.ProductDomain;
-import nl.fontys.s3.s3iainventorymanagement.business.exception.ProductNotFoundException;
-import nl.fontys.s3.s3iainventorymanagement.presistance.impl.FakeProductRepository;
+import nl.fontys.s3.s3iainventorymanagement.exception.ProductNotFoundException;
+import nl.fontys.s3.s3iainventorymanagement.controller.mapper.ProductMapper;
+import nl.fontys.s3.s3iainventorymanagement.domain.Product;
+import nl.fontys.s3.s3iainventorymanagement.presistance.ProductRepository;
+import nl.fontys.s3.s3iainventorymanagement.presistance.entity.ProductEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
 public class ProductServiceImpl implements ProductService {
 
-    private final FakeProductRepository productRepository = new FakeProductRepository();
+    private final ProductRepository productRepository;
 
     @Override
-    public ProductDomain createProduct(ProductDomain product) {
-        return productRepository.save(product);
+    public Product createProduct(Product product) {
+        ProductEntity entity = ProductMapper.toEntityFromDomain(product); // Convert Product to ProductEntity
+        ProductEntity savedEntity = productRepository.save(entity);       // Save as ProductEntity
+        return ProductMapper.toDomainFromEntity(savedEntity);             // Convert back to Product for the return
     }
 
     @Override
-    public ProductDomain updateProduct(ProductDomain product) {
-        return productRepository.update(product);
+    public Product updateProduct(Product product) {
+        getProduct(product.getCode()); // Ensure product exists before updating
+        ProductEntity entity = ProductMapper.toEntityFromDomain(product); // Convert to ProductEntity
+        ProductEntity updatedEntity = productRepository.save(entity);     // Save updated entity
+        return ProductMapper.toDomainFromEntity(updatedEntity);           // Convert back to Product
     }
 
+
     @Override
-    public ProductDomain getProduct(String code) {
+    public Product getProduct(String code) {
         return productRepository.findByCode(code)
+                .map(ProductMapper::toDomainFromEntity)
                 .orElseThrow(() -> new ProductNotFoundException("Product with code " + code + " not found"));
     }
 
     @Override
-    public List<ProductDomain> getProducts() {
-        return productRepository.findAll();
+    public List<Product> getProducts() {
+        return productRepository.findAll().stream()
+                .map(ProductMapper::toDomainFromEntity)
+                .collect(Collectors.toList());
     }
 
     @Override
     public void deleteProduct(String code) {
-        getProduct(code);
-        productRepository.deleteByCode(code);
+        ProductEntity entity = productRepository.findByCode(code)
+                .orElseThrow(() -> new ProductNotFoundException("Product with code " + code + " not found"));
+        productRepository.delete(entity);
     }
 }

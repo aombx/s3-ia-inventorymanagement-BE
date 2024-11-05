@@ -1,4 +1,4 @@
-package nl.fontys.s3.s3iainventorymanagement.business.domain;
+package nl.fontys.s3.s3iainventorymanagement.domain;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,15 +9,11 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ProductDomain {
+public class Product {
     private long id;
     private String code;
     private String name;
     private double price;
-    private Integer quantity;
-    private String location;
-
-    public int getQuantity() {
-        return quantity == null ? 0 : quantity;
-    }
+    private String description;
+    private String category;
 }

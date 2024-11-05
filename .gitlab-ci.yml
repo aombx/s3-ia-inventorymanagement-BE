@@ -1,16 +1,58 @@
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
+  GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
 
 stages:
   - build
   - test
+  - deploy
+  - sonarqube-check
+  - sonarqube-vulnerability-report
 
 build:
   stage: build
   script:
     - ./gradlew assemble
+    - echo "Building Docker image"
+    - docker build -t inventorymanagement-backend .
 
 test:
   stage: test
   script:
     - ./gradlew test
+image: gradle:8.2.0-jdk17-jammy
+
+deploy:
+  stage: build
+  script:
+    - echo "Creating Docker Container"
+    - if (docker ps -q -f name=inventorymanagement-backend) { docker stop inventorymanagement-backend }
+    - if (docker ps -a -q -f name=inventorymanagement-backend) { docker rm inventorymanagement-backend }
+    - docker run -d --name inventorymanagement-backend --restart=always -p 8090:8080 inventorymanagement-backend
+
+sonarqube-check:
+  stage: sonarqube-check
+
+  script: gradle sonar
+  allow_failure: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == 'master'
+    - if: $CI_COMMIT_BRANCH == 'main'
+    - if: $CI_COMMIT_BRANCH == 'develop'
+
+sonarqube-vulnerability-report:
+  stage: sonarqube-vulnerability-report
+  script:
+    - 'curl -u "${SONAR_TOKEN}:" "${SONAR_HOST_URL}/api/issues/gitlab_sast_export?projectKey=Inventory-Management-Backend&branch=${CI_COMMIT_BRANCH}&pullRequest=${CI_MERGE_REQUEST_IID}" -o gl-sast-sonar-report.json'
+  allow_failure: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == 'master'
+    - if: $CI_COMMIT_BRANCH == 'main'
+    - if: $CI_COMMIT_BRANCH == 'develop'
+  artifacts:
+    expire_in: 1 day
+    reports:
+      sast: gl-sast-sonar-report.json

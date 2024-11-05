@@ -1,18 +1,35 @@
 package nl.fontys.s3.s3iainventorymanagement.presistance.entity;
 
+
+import jakarta.persistence.*;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
 
 @Data
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Table(name = "products")
 public class ProductEntity {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
+
+    @Column(nullable = false, unique = true)
     private String code;
+
+    @Column(nullable = false)
     private String name;
+
+    @Column(length = 500)
     private String description;
+
     private String category;
+
+    @Column(nullable = false)
     private double price;
-    private Integer quantity; //optional field if it is null it will count as 0
-    private String location;
 }
