@@ -35,8 +35,7 @@ sonar {
 		property "sonar.projectKey", "Inventory-Management-Backend"
 		property "sonar.projectName", "Inventory Management Backend"
 		property "sonar.qualitygate.wait", true
-		property "sonar.projectKey", "Inventory-Management-Backend"
-		property "sonar.projectName", "Inventory Management Backend"
+
 		property "sonar.host.url", "http://localhost:9000"
 		property "sonar.token", "sqp_56e49fd579f134842d7f45237c01d12707d33ff6"
 	}
