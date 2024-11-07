@@ -7,6 +7,7 @@ stages:
   - build
   - test
   - deploy
+  - sonarqube
   - sonarqube-check
   - sonarqube-vulnerability-report
 
@@ -16,12 +17,22 @@ build:
     - ./gradlew assemble
     - echo "Building Docker image"
     - docker build -t inventorymanagement-backend .
+  artifacts:
+    paths:
+      - build/libs
+      - build/classes
 
 test:
   stage: test
   script:
     - ./gradlew test
 image: gradle:8.2.0-jdk17-jammy
+
+sonarqube:
+  stage: sonarqube
+  script:
+    - ./gradlew sonar
+  allow_failure: true
 
 deploy:
   stage: build
