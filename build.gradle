@@ -35,7 +35,6 @@ sonar {
 		property "sonar.projectKey", "Inventory-Management-Backend"
 		property "sonar.projectName", "Inventory Management Backend"
 		property "sonar.qualitygate.wait", true
-
 		property "sonar.host.url", "http://localhost:9000"
 		property "sonar.token", "sqp_56e49fd579f134842d7f45237c01d12707d33ff6"
 	}
@@ -46,15 +45,39 @@ repositories {
 }
 
 dependencies {
+	// Spring Boot Web and JPA
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+	// MySQL Database Connector
 	implementation 'mysql:mysql-connector-java:8.0.33'
+
+	// Lombok
 	compileOnly 'org.projectlombok:lombok'
-	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 	annotationProcessor 'org.projectlombok:lombok'
+
+	// Development tools
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+	// Jackson for JSON Serialization/Deserialization
+	implementation 'com.fasterxml.jackson.core:jackson-databind'
+
+	// Spring Validation
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+	// Testing Dependencies
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.mockito:mockito-core:5.4.0'
+	testImplementation 'org.mockito:mockito-junit-jupiter:5.4.0'
+	testImplementation 'org.mockito:mockito-core:5.4.0'
+	testImplementation 'org.mockito:mockito-junit-jupiter:5.4.0'
+	testImplementation 'com.h2database:h2'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+	// Optional: Spring Test context
+	testImplementation 'org.springframework:spring-test'
 }
+
 
 
 tasks.named('test') {

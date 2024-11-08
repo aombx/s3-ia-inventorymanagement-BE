@@ -19,14 +19,12 @@ public class InventoryController {
     private final InventoryService inventoryService;
 
     @GetMapping("/{productCode}")
-    public ResponseEntity<List<InventoryDto>> getInventoryByProductCode(@PathVariable String productCode) {
-        List<Inventory> inventoryList = List.of(inventoryService.getInventoryByProductCode(productCode));
-        List<InventoryDto> inventoryDtos = inventoryList.stream()
-                .map(InventoryMapper::toDtoFromDomain)
-                .collect(Collectors.toList());
-
-        return ResponseEntity.ok(inventoryDtos);
+    public ResponseEntity<InventoryDto> getInventoryByProductCode(@PathVariable String productCode) {
+        Inventory inventory = inventoryService.getInventoryByProductCode(productCode);
+        InventoryDto inventoryDto = InventoryMapper.toDtoFromDomain(inventory);
+        return ResponseEntity.ok(inventoryDto);
     }
+
 
     @PostMapping()
     public ResponseEntity<InventoryDto> addInventory(@RequestBody InventoryDto inventoryDto) {

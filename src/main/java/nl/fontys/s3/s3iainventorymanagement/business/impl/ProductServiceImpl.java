@@ -19,17 +19,17 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public Product createProduct(Product product) {
-        ProductEntity entity = ProductMapper.toEntityFromDomain(product); // Convert Product to ProductEntity
-        ProductEntity savedEntity = productRepository.save(entity);       // Save as ProductEntity
-        return ProductMapper.toDomainFromEntity(savedEntity);             // Convert back to Product for the return
+        ProductEntity entity = ProductMapper.toEntityFromDomain(product);
+        ProductEntity savedEntity = productRepository.save(entity);
+        return ProductMapper.toDomainFromEntity(savedEntity);
     }
 
     @Override
     public Product updateProduct(Product product) {
-        getProduct(product.getCode()); // Ensure product exists before updating
-        ProductEntity entity = ProductMapper.toEntityFromDomain(product); // Convert to ProductEntity
-        ProductEntity updatedEntity = productRepository.save(entity);     // Save updated entity
-        return ProductMapper.toDomainFromEntity(updatedEntity);           // Convert back to Product
+        getProduct(product.getCode());
+        ProductEntity entity = ProductMapper.toEntityFromDomain(product);
+        ProductEntity updatedEntity = productRepository.save(entity);
+        return ProductMapper.toDomainFromEntity(updatedEntity);
     }
 
 
@@ -47,10 +47,17 @@ public class ProductServiceImpl implements ProductService {
                 .collect(Collectors.toList());
     }
 
+//    @Override
+//    public void deleteProduct(String code) {
+//        ProductEntity entity = productRepository.findByCode(code)
+//                .orElseThrow(() -> new ProductNotFoundException("Product with code " + code + " not found"));
+//        productRepository.delete(entity);
+//    }
     @Override
     public void deleteProduct(String code) {
         ProductEntity entity = productRepository.findByCode(code)
-                .orElseThrow(() -> new ProductNotFoundException("Product with code " + code + " not found"));
-        productRepository.delete(entity);
+                .orElseThrow(() -> new ProductNotFoundException("Product not found with code: " + code));
+        productRepository.deleteByCode(code); // Use deleteByCode here
     }
+
 }
