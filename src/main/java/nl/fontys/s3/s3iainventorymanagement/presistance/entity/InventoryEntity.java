@@ -8,25 +8,23 @@ import lombok.AllArgsConstructor;
 
 import java.time.LocalDate;
 
+@Entity
+@Table(name = "inventory")
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Entity
-@Table(name = "inventory")
 public class InventoryEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private String productCode;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "product_id", referencedColumnName = "id", nullable = false)
+    private ProductEntity product;
 
-    @Column(nullable = false)
     private int quantity;
-
     private String location;
-
     private LocalDate lastRestockedDate;
 }

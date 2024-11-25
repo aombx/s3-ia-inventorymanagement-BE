@@ -15,6 +15,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
+import java.util.List;
 
 
 import static org.mockito.Mockito.*;
@@ -35,12 +36,14 @@ class InventoryControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    private Inventory inventory;
-    private InventoryDto inventoryDto;
+    private Inventory inventory1;
+    private Inventory inventory2;
+    private InventoryDto inventoryDto1;
+    private InventoryDto inventoryDto2;
 
     @BeforeEach
     void setUp() {
-        inventory = Inventory.builder()
+        inventory1 = Inventory.builder()
                 .id(1L)
                 .productCode("P001")
                 .quantity(100)
@@ -48,36 +51,51 @@ class InventoryControllerTest {
                 .lastRestockedDate(LocalDate.parse("2024-10-24"))
                 .build();
 
-        inventoryDto = InventoryDto.builder()
+        inventory2 = Inventory.builder()
+                .id(2L)
+                .productCode("P001")
+                .quantity(50)
+                .location("Warehouse B")
+                .lastRestockedDate(LocalDate.parse("2024-10-25"))
+                .build();
+
+        inventoryDto1 = InventoryDto.builder()
                 .id(1L)
                 .productCode("P001")
                 .quantity(100)
                 .location("Warehouse A")
                 .lastRestockedDate(LocalDate.parse("2024-10-24"))
+                .build();
+
+        inventoryDto2 = InventoryDto.builder()
+                .id(2L)
+                .productCode("P001")
+                .quantity(50)
+                .location("Warehouse B")
+                .lastRestockedDate(LocalDate.parse("2024-10-25"))
                 .build();
     }
 
     @Test
-    void getInventoryByProductCode_shouldReturn200Response() throws Exception {
-        when(inventoryService.getInventoryByProductCode("P001")).thenReturn(inventory);
+    void getInventoriesByProductCode_shouldReturn200Response() throws Exception {
+        // Arrange
+        when(inventoryService.getInventoriesByProductCode("P001")).thenReturn(List.of(inventory1, inventory2));
 
-        mockMvc.perform(get("/inventory/P001"))
+        mockMvc.perform(get("/inventory/product/P001"))
                 .andDo(print())
                 .andExpect(status().isOk())
-                .andExpect(content().json(objectMapper.writeValueAsString(inventoryDto)));
+                .andExpect(content().json(objectMapper.writeValueAsString(List.of(inventoryDto1, inventoryDto2))));
 
-        verify(inventoryService).getInventoryByProductCode("P001");
+        verify(inventoryService).getInventoriesByProductCode("P001");
     }
-
-
 
     @Test
     void addInventory_shouldReturn201Response() throws Exception {
-        when(inventoryService.addInventory(any(Inventory.class))).thenReturn(inventory);
+        when(inventoryService.addInventory(any(Inventory.class))).thenReturn(inventory1);
 
         mockMvc.perform(post("/inventory")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(inventoryDto)))
+                        .content(objectMapper.writeValueAsString(inventoryDto1)))
                 .andDo(print())
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.productCode").value("P001"))
@@ -89,11 +107,11 @@ class InventoryControllerTest {
 
     @Test
     void updateInventory_shouldReturn200Response() throws Exception {
-        when(inventoryService.updateInventory(any(Inventory.class))).thenReturn(inventory);
+        when(inventoryService.updateInventory(any(Inventory.class))).thenReturn(inventory1);
 
         mockMvc.perform(put("/inventory/1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(inventoryDto)))
+                        .content(objectMapper.writeValueAsString(inventoryDto1)))
                 .andDo(print())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.productCode").value("P001"))
@@ -114,3 +132,4 @@ class InventoryControllerTest {
         verify(inventoryService).deleteInventory(1L);
     }
 }
+

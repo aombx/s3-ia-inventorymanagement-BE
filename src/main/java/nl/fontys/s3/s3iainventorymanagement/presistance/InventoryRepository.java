@@ -1,10 +1,17 @@
 package nl.fontys.s3.s3iainventorymanagement.presistance;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import nl.fontys.s3.s3iainventorymanagement.presistance.entity.InventoryEntity;
+import nl.fontys.s3.s3iainventorymanagement.domain.Inventory;
 
+import java.util.List;
 import java.util.Optional;
 
-public interface InventoryRepository extends JpaRepository<InventoryEntity, Long> {
-    Optional<InventoryEntity> findByProductCode(String productCode);
-}
+public interface InventoryRepository {
+    Inventory save(Inventory inventory);
+    List<Inventory> findByProductCode(String productCode);
+    Optional<Inventory> findById(Long id);
+    List<Inventory> findAll();
+    void deleteById(Long id);
+    boolean existsById(Long id);
+    Inventory update(Inventory inventory);
+
+    }

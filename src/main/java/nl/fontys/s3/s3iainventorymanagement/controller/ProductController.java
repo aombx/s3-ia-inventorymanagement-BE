@@ -46,11 +46,14 @@ public class ProductController {
         service.deleteProduct(code);
         return ResponseEntity.noContent().build();
     }
-    @PutMapping("{code}")
-    public ResponseEntity<ProductDto> updateProduct(@RequestBody ProductDto productDto) {
+    @PutMapping("/{code}")
+    public ResponseEntity<ProductDto> updateProduct(@PathVariable String code, @RequestBody ProductDto productDto) {
         Product product = ProductMapper.toDomainFromDto(productDto);
-        product = service.updateProduct(product);
-        return ResponseEntity.ok(ProductMapper.toDtoFromDomain(product));
+        product.setCode(code);
+
+        Product updatedProduct = service.updateProduct(product);
+        return ResponseEntity.ok(ProductMapper.toDtoFromDomain(updatedProduct));
     }
+
 }
 

@@ -1,8 +1,14 @@
 package nl.fontys.s3.s3iainventorymanagement.controller.mapper;
 
 import nl.fontys.s3.s3iainventorymanagement.domain.Product;
+import nl.fontys.s3.s3iainventorymanagement.controller.dtos.InventoryDto;
 import nl.fontys.s3.s3iainventorymanagement.controller.dtos.ProductDto;
+import nl.fontys.s3.s3iainventorymanagement.presistance.entity.InventoryEntity;
 import nl.fontys.s3.s3iainventorymanagement.presistance.entity.ProductEntity;
+import nl.fontys.s3.s3iainventorymanagement.controller.mapper.InventoryMapper;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class ProductMapper {
 
@@ -15,6 +21,13 @@ public class ProductMapper {
                 .description(entity.getDescription())
                 .category(entity.getCategory())
                 .price(entity.getPrice())
+                .inventories(
+                        entity.getInventories() != null
+                                ? entity.getInventories().stream()
+                                .map(InventoryMapper::toDomainFromEntity)
+                                .collect(Collectors.toList())
+                                : null
+                )
                 .build();
     }
 
@@ -50,7 +63,12 @@ public class ProductMapper {
                 product.getName(),
                 product.getPrice(),
                 product.getCategory(),
-                product.getDescription()
+                product.getDescription(),
+                product.getInventories() != null
+                        ? product.getInventories().stream()
+                        .map(InventoryMapper::toDtoFromDomain)
+                        .collect(Collectors.toList())
+                        : null
         );
     }
 }

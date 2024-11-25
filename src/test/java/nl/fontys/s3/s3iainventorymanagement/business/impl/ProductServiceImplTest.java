@@ -1,10 +1,8 @@
 package nl.fontys.s3.s3iainventorymanagement.business.impl;
 
-import nl.fontys.s3.s3iainventorymanagement.exception.ProductNotFoundException;
-import nl.fontys.s3.s3iainventorymanagement.controller.mapper.ProductMapper;
 import nl.fontys.s3.s3iainventorymanagement.domain.Product;
+import nl.fontys.s3.s3iainventorymanagement.exception.ProductNotFoundException;
 import nl.fontys.s3.s3iainventorymanagement.presistance.ProductRepository;
-import nl.fontys.s3.s3iainventorymanagement.presistance.entity.ProductEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,89 +26,80 @@ class ProductServiceImplTest {
     private ProductServiceImpl productService;
 
     private Product product;
-    private ProductEntity productEntity;
 
     @BeforeEach
     void setUp() {
-        // Initialize Product and ProductEntity
         product = Product.builder()
                 .id(1L)
                 .code("P001")
                 .name("Sample Product")
                 .price(100.0)
                 .build();
-
-        productEntity = ProductEntity.builder()
-                .id(1L)
-                .code("P001")
-                .name("Sample Product")
-                .price(100.0)
-                .build();
     }
 
     @Test
-    void testCreateProduct() {
-        // Arrange
-        when(productRepository.save(any(ProductEntity.class))).thenReturn(productEntity);
+    void testCreateProduct_Success() {
+        when(productRepository.existsByCode("P001")).thenReturn(false);
+        when(productRepository.save(any(Product.class))).thenReturn(product);
 
-        // Act
         Product createdProduct = productService.createProduct(product);
 
-        // Assert
         assertNotNull(createdProduct);
         assertEquals("P001", createdProduct.getCode());
-        verify(productRepository, times(1)).save(any(ProductEntity.class));
+        verify(productRepository).save(any(Product.class));
     }
 
     @Test
-    void testGetProductByCode() {
-        // Arrange
-        when(productRepository.findByCode("P001")).thenReturn(Optional.of(productEntity));
+    void testCreateProduct_DuplicateCode() {
+        when(productRepository.existsByCode("P001")).thenReturn(true);
 
-        // Act
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> productService.createProduct(product));
+        assertEquals("Product with code P001 already exists", exception.getMessage());
+    }
+
+    @Test
+    void testGetProductByCode_Success() {
+        when(productRepository.findByCode("P001")).thenReturn(Optional.of(product));
+
         Product foundProduct = productService.getProduct("P001");
 
-        // Assert
         assertNotNull(foundProduct);
         assertEquals("P001", foundProduct.getCode());
-        verify(productRepository, times(1)).findByCode("P001");
     }
 
     @Test
     void testGetProductByCode_NotFound() {
-        // Arrange
         when(productRepository.findByCode("P002")).thenReturn(Optional.empty());
 
-        // Act & Assert
         assertThrows(ProductNotFoundException.class, () -> productService.getProduct("P002"));
-        verify(productRepository, times(1)).findByCode("P002");
     }
 
     @Test
-    void testUpdateProduct() {
-        // Arrange
-        when(productRepository.findByCode("P001")).thenReturn(Optional.of(productEntity));
-        when(productRepository.save(any(ProductEntity.class))).thenReturn(productEntity);
+    void testUpdateProduct_Success() {
+        when(productRepository.findByCode("P001")).thenReturn(Optional.of(product));
+        when(productRepository.update(any(Product.class))).thenReturn(product);
 
-        // Act
         Product updatedProduct = productService.updateProduct(product);
 
-        // Assert
         assertNotNull(updatedProduct);
         assertEquals("P001", updatedProduct.getCode());
-        verify(productRepository, times(1)).save(any(ProductEntity.class));
+    }
+
+
+    @Test
+    void testDeleteProduct_Success() {
+        when(productRepository.findByCode("P001")).thenReturn(Optional.of(product));
+        doNothing().when(productRepository).deleteByCode("P001");
+
+        productService.deleteProduct("P001");
+
+        verify(productRepository).deleteByCode("P001");
     }
 
     @Test
-    void testDeleteProduct() {
-        // Arrange
-        when(productRepository.findByCode("P001")).thenReturn(Optional.of(productEntity));
-        doNothing().when(productRepository).deleteByCode("P001");
+    void testDeleteProduct_NotFound() {
+        when(productRepository.findByCode("P002")).thenReturn(Optional.empty());
 
-        // Act
-        productService.deleteProduct("P001");
-
-        // Assert
-        verify(productRepository, times(1)).deleteByCode("P001");
+        assertThrows(ProductNotFoundException.class, () -> productService.deleteProduct("P002"));
     }
 }

@@ -7,7 +7,7 @@ import java.util.List;
 public interface InventoryService {
     Inventory addInventory(Inventory inventory);
     Inventory updateInventory(Inventory inventory);  // New update method
-    Inventory getInventoryByProductCode(String productCode);
+    List<Inventory> getInventoriesByProductCode(String productCode);
     List<Inventory> getAllInventory();
     void deleteInventory(Long id);
 }

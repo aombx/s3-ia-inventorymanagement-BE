@@ -13,8 +13,9 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class InventoryDto {
     private long id;
-    private String productCode;  // Link to product
+    private String productCode;
     private int quantity;
     private String location;
     private LocalDate lastRestockedDate;
 }
+

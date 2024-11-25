@@ -1,51 +1,82 @@
-//package nl.fontys.s3.s3iainventorymanagement.presistance.impl;
-//
-//import nl.fontys.s3.s3iainventorymanagement.domain.Inventory;
-//import nl.fontys.s3.s3iainventorymanagement.presistance.InventoryRepository;
-//import org.springframework.stereotype.Repository;
-//
-//import java.util.ArrayList;
-//import java.util.List;
-//import java.util.Optional;
-//
-//@Repository
-//public class InventoryRepositoryImpl implements InventoryRepository {
-//    private List<Inventory> inventoryList = new ArrayList<>();  // Simulating database for now
-//
-//    @Override
-//    public Inventory save(Inventory inventory) {
-//        inventoryList.add(inventory);  // Simulating saving to the database
-//        return inventory;
-//    }
-//
-//    @Override
-//    public Inventory update(Inventory inventory) {
-//        Optional<Inventory> existingInventory = inventoryList.stream()
-//                .filter(i -> i.getId() == inventory.getId())
-//                .findFirst();
-//
-//        if (existingInventory.isPresent()) {
-//            inventoryList.remove(existingInventory.get());
-//            inventoryList.add(inventory);
-//            return inventory;
-//        }
-//
-//        throw new IllegalArgumentException("Inventory not found");
-//    }
-//
-//    @Override
-//    public void deleteById(long id) {
-//        inventoryList.removeIf(i -> i.getId() == id);
-//    }
-//
-//    @Override
-//    public List<Inventory> findByProductCode(String productCode) {
-//        List<Inventory> result = new ArrayList<>();
-//        for (Inventory inventory : inventoryList) {
-//            if (inventory.getProductCode().equals(productCode)) {
-//                result.add(inventory);
-//            }
-//        }
-//        return result;
-//    }
-//}
+package nl.fontys.s3.s3iainventorymanagement.presistance.impl;
+
+import lombok.AllArgsConstructor;
+import nl.fontys.s3.s3iainventorymanagement.domain.Inventory;
+import nl.fontys.s3.s3iainventorymanagement.exception.InventoryNotFoundException;
+import nl.fontys.s3.s3iainventorymanagement.exception.ProductNotFoundException;
+import nl.fontys.s3.s3iainventorymanagement.presistance.InventoryJPARepository;
+import nl.fontys.s3.s3iainventorymanagement.presistance.InventoryRepository;
+import nl.fontys.s3.s3iainventorymanagement.presistance.ProductJPARepository;
+import nl.fontys.s3.s3iainventorymanagement.presistance.entity.InventoryEntity;
+import nl.fontys.s3.s3iainventorymanagement.controller.mapper.InventoryMapper;
+import nl.fontys.s3.s3iainventorymanagement.presistance.entity.ProductEntity;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+@AllArgsConstructor
+public class InventoryRepositoryImpl implements InventoryRepository {
+
+    private final InventoryJPARepository inventoryJPARepository;
+    private final ProductJPARepository productJPARepository;
+
+    @Override
+    public Inventory save(Inventory inventory) {
+        ProductEntity product = productJPARepository.findByCode(inventory.getProductCode())
+                .orElseThrow(() -> new IllegalArgumentException("Product with code " + inventory.getProductCode() + " not found"));
+
+        InventoryEntity entity = InventoryMapper.toEntityFromDomain(inventory, product);
+        return InventoryMapper.toDomainFromEntity(inventoryJPARepository.save(entity));
+    }
+
+    public Inventory update(Inventory inventory) {
+
+        InventoryEntity existingEntity = inventoryJPARepository.findById(inventory.getId())
+                .orElseThrow(() -> new InventoryNotFoundException("Inventory with ID " + inventory.getId() + " not found"));
+
+        ProductEntity productEntity = productJPARepository.findByCode(inventory.getProductCode())
+                .orElseThrow(() -> new ProductNotFoundException("Product with code " + inventory.getProductCode() + " not found"));
+
+
+        existingEntity.setProduct(productEntity);
+        existingEntity.setQuantity(inventory.getQuantity());
+        existingEntity.setLocation(inventory.getLocation());
+        existingEntity.setLastRestockedDate(inventory.getLastRestockedDate());
+
+
+        return InventoryMapper.toDomainFromEntity(inventoryJPARepository.save(existingEntity));
+    }
+
+    @Override
+    public List<Inventory> findByProductCode(String productCode) {
+        return inventoryJPARepository.findAllByProductCode(productCode).stream()
+                .map(InventoryMapper::toDomainFromEntity)
+                .toList();
+    }
+
+
+    @Override
+    public Optional<Inventory> findById(Long id) {
+        return inventoryJPARepository.findById(id)
+                .map(InventoryMapper::toDomainFromEntity);
+    }
+
+    @Override
+    public List<Inventory> findAll() {
+        return inventoryJPARepository.findAll().stream()
+                .map(InventoryMapper::toDomainFromEntity)
+                .toList();
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        inventoryJPARepository.deleteById(id);
+    }
+
+    @Override
+    public boolean existsById(Long id) {
+        return inventoryJPARepository.existsById(id);
+    }
+}

@@ -1,11 +1,11 @@
 package nl.fontys.s3.s3iainventorymanagement.presistance.entity;
 
-
 import jakarta.persistence.*;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
+import java.util.List;
 
 @Data
 @Builder
@@ -32,4 +32,7 @@ public class ProductEntity {
 
     @Column(nullable = false)
     private double price;
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<InventoryEntity> inventories;
 }

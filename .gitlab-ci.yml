@@ -35,7 +35,7 @@ sonarqube:
   allow_failure: true
 
 deploy:
-  stage: build
+  stage: deploy
   script:
     - echo "Creating Docker Container"
     - if (docker ps -q -f name=inventorymanagement-backend) { docker stop inventorymanagement-backend }

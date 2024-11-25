@@ -3,6 +3,7 @@ plugins {
 	id 'org.springframework.boot' version '3.3.4'
 	id 'io.spring.dependency-management' version '1.1.6'
 	id "org.sonarqube" version "5.1.0.4882"
+	id 'jacoco'
 }
 
 group = 'nl.fontys.s3'
@@ -27,6 +28,7 @@ sonarqube {
 		property "sonar.projectName", "Inventory Management Backend"
 		property "sonar.host.url", "http://localhost:9000"
 		property "sonar.token", "sqp_56e49fd579f134842d7f45237c01d12707d33ff6"
+		property "sonar.coverage.jacoco.xmlReportPaths", "$buildDir/reports/jacoco/test/jacocoTestReport.xml"
 	}
 }
 
@@ -37,6 +39,25 @@ sonar {
 		property "sonar.qualitygate.wait", true
 		property "sonar.host.url", "http://localhost:9000"
 		property "sonar.token", "sqp_56e49fd579f134842d7f45237c01d12707d33ff6"
+		property "sonar.coverage.jacoco.xmlReportPaths", "$buildDir/reports/jacoco/test/jacocoTestReport.xml"
+
+	}
+}
+jacocoTestReport {
+	afterEvaluate {
+		classDirectories.setFrom(files(
+				classDirectories.files.collect {
+					fileTree(dir: it, include: [
+							'**/nl/fontys/s3/s3iainventorymanagement/business/impl/**'
+					], exclude: [
+							'**/nl/fontys/s3/s3iainventorymanagement/domain/**'
+					])
+				}
+		))
+	}
+	reports {
+		xml.required = true // For SonarQube
+		html.required = true // Optional for local debugging
 	}
 }
 

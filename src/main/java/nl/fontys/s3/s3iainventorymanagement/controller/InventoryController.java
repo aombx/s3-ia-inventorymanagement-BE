@@ -18,12 +18,16 @@ import java.util.stream.Collectors;
 public class InventoryController {
     private final InventoryService inventoryService;
 
-    @GetMapping("/{productCode}")
-    public ResponseEntity<InventoryDto> getInventoryByProductCode(@PathVariable String productCode) {
-        Inventory inventory = inventoryService.getInventoryByProductCode(productCode);
-        InventoryDto inventoryDto = InventoryMapper.toDtoFromDomain(inventory);
-        return ResponseEntity.ok(inventoryDto);
+    @GetMapping("/product/{productCode}")
+    public ResponseEntity<List<InventoryDto>> getInventoriesByProductCode(@PathVariable String productCode) {
+        List<Inventory> inventories = inventoryService.getInventoriesByProductCode(productCode);
+        List<InventoryDto> inventoryDtos = inventories.stream()
+                .map(InventoryMapper::toDtoFromDomain)
+                .toList();
+
+        return ResponseEntity.ok(inventoryDtos);
     }
+
 
 
     @PostMapping()
@@ -36,7 +40,6 @@ public class InventoryController {
     @PutMapping("/{id}")
     public ResponseEntity<InventoryDto> updateInventory(@PathVariable long id, @RequestBody InventoryDto inventoryDto) {
         Inventory inventory = InventoryMapper.toDomainFromDto(inventoryDto);
-        inventory.setId(id);  // Ensure the ID is set for updating
         inventory = inventoryService.updateInventory(inventory);
         return ResponseEntity.ok(InventoryMapper.toDtoFromDomain(inventory));
     }
