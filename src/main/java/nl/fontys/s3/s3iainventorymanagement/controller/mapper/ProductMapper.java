@@ -1,13 +1,9 @@
 package nl.fontys.s3.s3iainventorymanagement.controller.mapper;
 
 import nl.fontys.s3.s3iainventorymanagement.domain.Product;
-import nl.fontys.s3.s3iainventorymanagement.controller.dtos.InventoryDto;
 import nl.fontys.s3.s3iainventorymanagement.controller.dtos.ProductDto;
-import nl.fontys.s3.s3iainventorymanagement.presistance.entity.InventoryEntity;
 import nl.fontys.s3.s3iainventorymanagement.presistance.entity.ProductEntity;
-import nl.fontys.s3.s3iainventorymanagement.controller.mapper.InventoryMapper;
 
-import java.util.List;
 import java.util.stream.Collectors;
 
 public class ProductMapper {

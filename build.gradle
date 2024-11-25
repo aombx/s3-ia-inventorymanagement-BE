@@ -44,9 +44,9 @@ sonar {
 		// Specify exclusions (controllers, persistence, config files, and tests)
 		property "sonar.exclusions", """
             src/test/**,
-            src/main/java/nl/fontys/s3iainventorymanagement/config/**,
-            src/main/java/nl/fontys/s3iainventorymanagement/controller/**,
-            src/main/java/nl/fontys/s3iainventorymanagement/presistance/**
+            src/main/java/nl/fontys/s3/s3iainventorymanagement/config/**,
+            src/main/java/nl/fontys/s3/s3iainventorymanagement/controller/**,
+            src/main/java/nl/fontys/s3/s3iainventorymanagement/presistance/**
         """
 
 		// Specify where to look for JaCoCo XML reports
