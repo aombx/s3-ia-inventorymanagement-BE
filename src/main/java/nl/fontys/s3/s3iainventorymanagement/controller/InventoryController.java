@@ -10,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/inventory")
@@ -55,7 +54,7 @@ public class InventoryController {
         List<Inventory> inventoryList = inventoryService.getAllInventory();
         List<InventoryDto> inventoryDtos = inventoryList.stream()
                 .map(InventoryMapper::toDtoFromDomain)
-                .collect(Collectors.toList());
+                .toList();
 
         return ResponseEntity.ok(inventoryDtos);
     }

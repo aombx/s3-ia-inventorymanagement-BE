@@ -18,6 +18,7 @@ import java.util.Optional;
 @Repository
 @AllArgsConstructor
 public class InventoryRepositoryImpl implements InventoryRepository {
+    private static final String NOT_FOUND_SUFFIX = " not found";
 
     private final InventoryJPARepository inventoryJPARepository;
     private final ProductJPARepository productJPARepository;
@@ -25,27 +26,21 @@ public class InventoryRepositoryImpl implements InventoryRepository {
     @Override
     public Inventory save(Inventory inventory) {
         ProductEntity product = productJPARepository.findByCode(inventory.getProductCode())
-                .orElseThrow(() -> new IllegalArgumentException("Product with code " + inventory.getProductCode() + " not found"));
-
+                .orElseThrow(() -> new IllegalArgumentException("Product with code " + inventory.getProductCode() + NOT_FOUND_SUFFIX));
         InventoryEntity entity = InventoryMapper.toEntityFromDomain(inventory, product);
         return InventoryMapper.toDomainFromEntity(inventoryJPARepository.save(entity));
     }
 
+    @Override
     public Inventory update(Inventory inventory) {
-
         InventoryEntity existingEntity = inventoryJPARepository.findById(inventory.getId())
-                .orElseThrow(() -> new InventoryNotFoundException("Inventory with ID " + inventory.getId() + " not found"));
-
+                .orElseThrow(() -> new InventoryNotFoundException("Inventory with ID " + inventory.getId() + NOT_FOUND_SUFFIX));
         ProductEntity productEntity = productJPARepository.findByCode(inventory.getProductCode())
-                .orElseThrow(() -> new ProductNotFoundException("Product with code " + inventory.getProductCode() + " not found"));
-
-
+                .orElseThrow(() -> new ProductNotFoundException("Product with code " + inventory.getProductCode() + NOT_FOUND_SUFFIX));
         existingEntity.setProduct(productEntity);
         existingEntity.setQuantity(inventory.getQuantity());
         existingEntity.setLocation(inventory.getLocation());
         existingEntity.setLastRestockedDate(inventory.getLastRestockedDate());
-
-
         return InventoryMapper.toDomainFromEntity(inventoryJPARepository.save(existingEntity));
     }
 
@@ -55,7 +50,6 @@ public class InventoryRepositoryImpl implements InventoryRepository {
                 .map(InventoryMapper::toDomainFromEntity)
                 .toList();
     }
-
 
     @Override
     public Optional<Inventory> findById(Long id) {

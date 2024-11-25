@@ -12,6 +12,10 @@ import java.util.stream.Collectors;
 
 public class ProductMapper {
 
+    private ProductMapper() {
+        throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");
+    }
+
     // Convert ProductEntity to Product
     public static Product toDomainFromEntity(ProductEntity entity) {
         return Product.builder()

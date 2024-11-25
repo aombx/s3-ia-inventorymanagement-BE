@@ -35,7 +35,7 @@ public class InventoryServiceImplTest {
     private Inventory inventory2;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         inventory1 = Inventory.builder()
                 .id(1L)
                 .productCode("P001")
@@ -52,7 +52,7 @@ public class InventoryServiceImplTest {
     }
 
     @Test
-    public void testGetInventoriesByProductCode_Success() {
+    void testGetInventoriesByProductCode_Success() {
         // Arrange
         when(inventoryRepository.findByProductCode("P001")).thenReturn(List.of(inventory1, inventory2));
 
@@ -66,7 +66,7 @@ public class InventoryServiceImplTest {
     }
 
     @Test
-    public void testGetInventoriesByProductCode_NotFound() {
+    void testGetInventoriesByProductCode_NotFound() {
         // Arrange
         when(inventoryRepository.findByProductCode("P002")).thenReturn(List.of());
 
@@ -76,7 +76,7 @@ public class InventoryServiceImplTest {
     }
 
     @Test
-    public void testAddInventory_ProductExists() {
+    void testAddInventory_ProductExists() {
         // Arrange
         when(productRepository.existsByCode("P001")).thenReturn(true);
         when(inventoryRepository.save(any(Inventory.class))).thenReturn(inventory1);
@@ -91,7 +91,7 @@ public class InventoryServiceImplTest {
     }
 
     @Test
-    public void testAddInventory_ProductDoesNotExist() {
+    void testAddInventory_ProductDoesNotExist() {
         // Arrange
         when(productRepository.existsByCode("P001")).thenReturn(false);
 

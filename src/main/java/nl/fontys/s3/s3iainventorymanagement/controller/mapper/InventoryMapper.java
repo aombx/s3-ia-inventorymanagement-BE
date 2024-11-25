@@ -8,6 +8,9 @@ import nl.fontys.s3.s3iainventorymanagement.presistance.entity.ProductEntity;
 
 public class InventoryMapper {
 
+    private InventoryMapper() {
+        throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");
+    }
         // Convert InventoryEntity to Inventory
         public static Inventory toDomainFromEntity(InventoryEntity entity) {
             return Inventory.builder()
