@@ -8,6 +8,7 @@ class S3IaInventoryManagementApplicationTests {
 
 	@Test
 	void contextLoads() {
+		// No implementation needed .
 	}
 
 }
