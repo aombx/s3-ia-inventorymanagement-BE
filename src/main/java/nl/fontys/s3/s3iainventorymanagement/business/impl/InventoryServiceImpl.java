@@ -49,12 +49,22 @@ public class InventoryServiceImpl implements InventoryService {
     public List<Inventory> getAllInventory() {
         return inventoryRepository.findAll();
     }
-
+    //Delete a single location
     @Override
     public void deleteInventory(Long id) {
         if (!inventoryRepository.existsById(id)) {
             throw new InventoryNotFoundException("Inventory with ID " + id + " not found");
         }
         inventoryRepository.deleteById(id);
+    }
+
+    // Delete all inventory records associated with the product code
+    @Override
+    public void deleteInventoriesByProductCode(String productCode) {
+        if (!productRepository.existsByCode(productCode)) {
+            throw new ProductNotFoundException("Product with code " + productCode + " does not exist");
+        }
+
+        inventoryRepository.deleteByProductCode(productCode);
     }
 }

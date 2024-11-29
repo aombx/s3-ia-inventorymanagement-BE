@@ -2,6 +2,7 @@ package nl.fontys.s3.s3iainventorymanagement.business.impl;
 
 import nl.fontys.s3.s3iainventorymanagement.domain.Product;
 import nl.fontys.s3.s3iainventorymanagement.exception.ProductNotFoundException;
+import nl.fontys.s3.s3iainventorymanagement.presistance.InventoryRepository;
 import nl.fontys.s3.s3iainventorymanagement.presistance.ProductRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -10,6 +11,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -18,6 +20,9 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ProductServiceImplTest {
+
+    @Mock
+    private InventoryRepository inventoryRepository;
 
     @Mock
     private ProductRepository productRepository;
@@ -73,6 +78,21 @@ class ProductServiceImplTest {
 
         assertThrows(ProductNotFoundException.class, () -> productService.getProduct("P002"));
     }
+    @Test
+    void testGetProducts() {
+        // Arrange
+        List<Product> products = List.of(product);
+        when(productRepository.findAll()).thenReturn(products);
+
+        // Act
+        List<Product> result = productService.getProducts();
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals("P001", result.get(0).getCode());
+        verify(productRepository).findAll();
+    }
 
     @Test
     void testUpdateProduct_Success() {
@@ -88,18 +108,29 @@ class ProductServiceImplTest {
 
     @Test
     void testDeleteProduct_Success() {
+        // Arrange
         when(productRepository.findByCode("P001")).thenReturn(Optional.of(product));
+        doNothing().when(inventoryRepository).deleteByProductCode("P001");
         doNothing().when(productRepository).deleteByCode("P001");
 
+        // Act
         productService.deleteProduct("P001");
 
+        // Assert
+        verify(inventoryRepository).deleteByProductCode("P001");
         verify(productRepository).deleteByCode("P001");
     }
 
     @Test
     void testDeleteProduct_NotFound() {
+        // Arrange
         when(productRepository.findByCode("P002")).thenReturn(Optional.empty());
 
+        // Act & Assert
         assertThrows(ProductNotFoundException.class, () -> productService.deleteProduct("P002"));
+
+        // Verify that no delete operations are performed
+        verify(inventoryRepository, never()).deleteByProductCode(anyString());
+        verify(productRepository, never()).deleteByCode(anyString());
     }
 }

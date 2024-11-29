@@ -1,13 +1,25 @@
 package nl.fontys.s3.s3iainventorymanagement.config;
 
+import nl.fontys.s3.s3iainventorymanagement.config.security.auth.AuthenticationRequestFilter;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+@EnableWebSecurity
+@EnableMethodSecurity(jsr250Enabled = true)
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
-
 
     @Value("${corsheader}")
     private String corsHeader;
@@ -24,5 +36,37 @@ public class WebConfig implements WebMvcConfigurer {
                 .allowedHeaders("*") // Allow all headers
                 .allowCredentials(true) // Allow credentials (cookies, authentication)
                 .maxAge(3600); // Set how long the response from a pre-flight request can be cached
+    }
+
+    private static final String[] SWAGGER_UI_RESOURCES = {
+            "/v3/api-docs/**",
+            "/swagger-resources/**",
+            "/swagger-ui.html",
+            "/swagger-ui/**"
+    };
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity httpSecurity,
+                                           AuthenticationEntryPoint authenticationEntryPoint,
+                                           AuthenticationRequestFilter authenticationRequestFilter) throws Exception {
+        httpSecurity
+                .csrf(AbstractHttpConfigurer::disable) // Disable CSRF for stateless APIs
+                .formLogin(AbstractHttpConfigurer::disable) // Disable form login for APIs
+                .sessionManagement(configurer ->
+                        configurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // Stateless session
+                .authorizeHttpRequests(registry -> registry
+                        // Allow preflight OPTIONS requests for all endpoints
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        // Allow unauthenticated POST requests for user creation and login
+                        .requestMatchers(HttpMethod.POST, "/users", "/auth/login").permitAll()
+                        // Allow Swagger resources without authentication
+                        .requestMatchers(SWAGGER_UI_RESOURCES).permitAll()
+                        // Enforce authentication for all other requests
+                        .anyRequest().authenticated()
+                )
+                .exceptionHandling(configurer -> configurer.authenticationEntryPoint(authenticationEntryPoint))
+                .addFilterBefore(authenticationRequestFilter, UsernamePasswordAuthenticationFilter.class); // Add custom authentication filter
+
+        return httpSecurity.build();
     }
 }

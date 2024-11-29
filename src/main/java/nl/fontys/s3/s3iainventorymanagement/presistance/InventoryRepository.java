@@ -11,6 +11,7 @@ public interface InventoryRepository {
     Optional<Inventory> findById(Long id);
     List<Inventory> findAll();
     void deleteById(Long id);
+    void deleteByProductCode(String productCode);
     boolean existsById(Long id);
     Inventory update(Inventory inventory);
 

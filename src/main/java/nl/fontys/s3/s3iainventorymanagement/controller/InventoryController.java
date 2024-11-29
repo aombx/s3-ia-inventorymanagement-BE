@@ -1,5 +1,6 @@
 package nl.fontys.s3.s3iainventorymanagement.controller;
 
+import jakarta.annotation.security.RolesAllowed;
 import lombok.AllArgsConstructor;
 import nl.fontys.s3.s3iainventorymanagement.business.InventoryService;
 import nl.fontys.s3.s3iainventorymanagement.domain.Inventory;
@@ -14,6 +15,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/inventory")
 @AllArgsConstructor
+@RolesAllowed({"STOCK_MANAGER", "ADMIN"})
 public class InventoryController {
     private final InventoryService inventoryService;
 
@@ -46,6 +48,12 @@ public class InventoryController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteInventory(@PathVariable long id) {
         inventoryService.deleteInventory(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/product/{productCode}")
+    public ResponseEntity<Void> deleteInventoriesByProductCode(@PathVariable String productCode) {
+        inventoryService.deleteInventoriesByProductCode(productCode);
         return ResponseEntity.noContent().build();
     }
 

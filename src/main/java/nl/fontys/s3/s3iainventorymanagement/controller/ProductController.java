@@ -1,6 +1,7 @@
 package nl.fontys.s3.s3iainventorymanagement.controller;
 
 
+import jakarta.annotation.security.RolesAllowed;
 import lombok.AllArgsConstructor;
 import nl.fontys.s3.s3iainventorymanagement.business.ProductService;
 import nl.fontys.s3.s3iainventorymanagement.controller.mapper.ProductMapper;
@@ -15,6 +16,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/products")
 @AllArgsConstructor
+@RolesAllowed({"PRODUCT_MANAGER", "ADMIN"})
 public class ProductController {
     private final ProductService service;
 

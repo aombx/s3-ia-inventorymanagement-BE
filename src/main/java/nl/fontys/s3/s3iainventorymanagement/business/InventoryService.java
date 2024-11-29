@@ -10,4 +10,5 @@ public interface InventoryService {
     List<Inventory> getInventoriesByProductCode(String productCode);
     List<Inventory> getAllInventory();
     void deleteInventory(Long id);
+    void deleteInventoriesByProductCode(String productCode);
 }

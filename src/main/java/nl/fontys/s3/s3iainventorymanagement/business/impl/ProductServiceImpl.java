@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import nl.fontys.s3.s3iainventorymanagement.business.ProductService;
 import nl.fontys.s3.s3iainventorymanagement.domain.Product;
 import nl.fontys.s3.s3iainventorymanagement.exception.ProductNotFoundException;
+import nl.fontys.s3.s3iainventorymanagement.presistance.InventoryRepository;
 import nl.fontys.s3.s3iainventorymanagement.presistance.ProductRepository;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +16,7 @@ import java.util.List;
 public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
+    private final InventoryRepository inventoryRepository;
 
     @Override
     public Product createProduct(Product product) {
@@ -45,7 +47,10 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     @Override
     public void deleteProduct(String code) {
-        Product existingProduct = getProduct(code);
+        Product existingProduct = productRepository.findByCode(code)
+                .orElseThrow(() -> new ProductNotFoundException("Product with code " + code + " not found"));
+
+        inventoryRepository.deleteByProductCode(code);
         productRepository.deleteByCode(existingProduct.getCode());
     }
 

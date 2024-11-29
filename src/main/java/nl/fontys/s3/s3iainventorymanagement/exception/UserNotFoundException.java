@@ -1,0 +1,7 @@
+package nl.fontys.s3.s3iainventorymanagement.exception;
+
+public class UserNotFoundException extends RuntimeException {
+    public UserNotFoundException(String message) {
+        super(message);
+    }
+}

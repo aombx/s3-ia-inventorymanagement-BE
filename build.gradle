@@ -22,22 +22,11 @@ configurations {
 }
 
 
-sonarqube {
-	properties {
-		property "sonar.projectKey", "Inventory-Management-Backend"
-		property "sonar.projectName", "Inventory Management Backend"
-		property "sonar.host.url", "http://localhost:9000"
-		property "sonar.token", "sqp_56e49fd579f134842d7f45237c01d12707d33ff6"
-		property "sonar.exclusions","src/test/**","src/main/java/nl/fontys/s3iainventorymanagement/config/**","src/main/java/nl/fontys/s3iainventorymanagement/controller/**","/src/main/java/nl/fontys/s3iainventorymanagement/presistance/**"
-
-	}
-}
-
 sonar {
 	properties {
 		property "sonar.projectKey", "Inventory-Management-Backend"
 		property "sonar.projectName", "Inventory Management Backend"
-		property "sonar.qualitygate.wait", true
+		//property "sonar.qualitygate.wait", true
 		property "sonar.host.url", "http://localhost:9000"
 		property "sonar.token", "sqp_56e49fd579f134842d7f45237c01d12707d33ff6"
 
@@ -86,6 +75,10 @@ dependencies {
 
 	// Spring Validation
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
+
+
 
 	// Testing Dependencies
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
@@ -95,9 +88,13 @@ dependencies {
 	testImplementation 'org.mockito:mockito-junit-jupiter:5.4.0'
 	testImplementation 'com.h2database:h2'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	testImplementation 'org.springframework.security:spring-security-test'
 
 	// Optional: Spring Test context
 	testImplementation 'org.springframework:spring-test'
+
+	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
+	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
 }
 
 

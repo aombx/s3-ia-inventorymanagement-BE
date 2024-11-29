@@ -70,6 +70,11 @@ public class InventoryRepositoryImpl implements InventoryRepository {
     }
 
     @Override
+    public void deleteByProductCode(String productCode) {
+        inventoryJPARepository.deleteByProductCode(productCode);
+    }
+
+    @Override
     public boolean existsById(Long id) {
         return inventoryJPARepository.existsById(id);
     }
