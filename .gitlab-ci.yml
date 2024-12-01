@@ -8,7 +8,7 @@ stages:
   - test
   - deploy
   - sonarqube
-  - sonarqube-check
+  - analyze
   - sonarqube-vulnerability-report
 
 build:
