@@ -1,12 +1,10 @@
 package nl.fontys.s3.s3iainventorymanagement.business.impl;
 
 import nl.fontys.s3.s3iainventorymanagement.domain.Inventory;
-import nl.fontys.s3.s3iainventorymanagement.domain.Product;
 import nl.fontys.s3.s3iainventorymanagement.exception.InventoryNotFoundException;
 import nl.fontys.s3.s3iainventorymanagement.exception.ProductNotFoundException;
 import nl.fontys.s3.s3iainventorymanagement.presistance.InventoryRepository;
 import nl.fontys.s3.s3iainventorymanagement.presistance.ProductRepository;
-import nl.fontys.s3.s3iainventorymanagement.presistance.entity.ProductEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -36,7 +34,6 @@ class InventoryServiceImplTest {
 
     private Inventory inventory1;
     private Inventory inventory2;
-    private Product product;
 
 
     @BeforeEach
@@ -53,12 +50,6 @@ class InventoryServiceImplTest {
                 .productCode("P001")
                 .quantity(50)
                 .location("Warehouse B")
-                .build();
-        product = Product.builder()
-                .id(1L)
-                .code("P001")
-                .name("Sample Product")
-                .price(100.0)
                 .build();
     }
 
