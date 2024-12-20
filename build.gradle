@@ -35,7 +35,7 @@ sonar {
             src/test/**,
             src/main/java/nl/fontys/s3/s3iainventorymanagement/config/**,
             src/main/java/nl/fontys/s3/s3iainventorymanagement/controller/**,
-            src/main/java/nl/fontys/s3/s3iainventorymanagement/presistance/**
+            src/main/java/nl/fontys/s3/s3iainventorymanagement/persistence/**
         """
 
 		// Specify where to look for JaCoCo XML reports
