@@ -2,7 +2,7 @@ package nl.fontys.s3.s3iainventorymanagement.domain;
 
 import lombok.Builder;
 import lombok.Data;
-import nl.fontys.s3.s3iainventorymanagement.presistance.entity.Role;
+import nl.fontys.s3.s3iainventorymanagement.persistence.entity.Role;
 
 @Data
 @Builder

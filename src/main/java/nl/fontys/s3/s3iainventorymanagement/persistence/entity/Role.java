@@ -1,4 +1,4 @@
-package nl.fontys.s3.s3iainventorymanagement.presistance.entity;
+package nl.fontys.s3.s3iainventorymanagement.persistence.entity;
 
 public enum Role {
 

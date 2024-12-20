@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import nl.fontys.s3.s3iainventorymanagement.business.UserService;
 import nl.fontys.s3.s3iainventorymanagement.domain.User;
 import nl.fontys.s3.s3iainventorymanagement.exception.UserNotFoundException;
-import nl.fontys.s3.s3iainventorymanagement.presistance.UserRepository;
+import nl.fontys.s3.s3iainventorymanagement.persistence.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 

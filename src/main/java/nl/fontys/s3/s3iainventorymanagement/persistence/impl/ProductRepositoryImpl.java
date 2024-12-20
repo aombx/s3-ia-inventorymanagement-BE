@@ -1,12 +1,14 @@
-package nl.fontys.s3.s3iainventorymanagement.presistance.impl;
+package nl.fontys.s3.s3iainventorymanagement.persistence.impl;
 
 import lombok.RequiredArgsConstructor;
 import nl.fontys.s3.s3iainventorymanagement.controller.mapper.ProductMapper;
 import nl.fontys.s3.s3iainventorymanagement.domain.Product;
 import nl.fontys.s3.s3iainventorymanagement.exception.ProductNotFoundException;
-import nl.fontys.s3.s3iainventorymanagement.presistance.ProductJPARepository;
-import nl.fontys.s3.s3iainventorymanagement.presistance.ProductRepository;
-import nl.fontys.s3.s3iainventorymanagement.presistance.entity.ProductEntity;
+import nl.fontys.s3.s3iainventorymanagement.persistence.ProductJPARepository;
+import nl.fontys.s3.s3iainventorymanagement.persistence.ProductRepository;
+import nl.fontys.s3.s3iainventorymanagement.persistence.entity.ProductEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -58,6 +60,15 @@ public class ProductRepositoryImpl implements ProductRepository {
     @Override
     public boolean existsByCode(String code) {
         return productJPARepository.existsByCode(code);
+    }
+
+
+
+    @Override
+    public Page<Product> search(String name, String code, Double minPrice, Double maxPrice, Pageable pageable) {
+        // Delegate the search to the JPA repository and map the result
+        Page<ProductEntity> productEntities = productJPARepository.searchProducts(name, code, minPrice, maxPrice, pageable);
+        return productEntities.map(ProductMapper::toDomainFromEntity);
     }
 
 }

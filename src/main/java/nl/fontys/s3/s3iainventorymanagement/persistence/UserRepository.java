@@ -1,4 +1,4 @@
-package nl.fontys.s3.s3iainventorymanagement.presistance;
+package nl.fontys.s3.s3iainventorymanagement.persistence;
 
 import nl.fontys.s3.s3iainventorymanagement.domain.User;
 

@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import nl.fontys.s3.s3iainventorymanagement.presistance.entity.Role;
+import nl.fontys.s3.s3iainventorymanagement.persistence.entity.Role;
 
 @Data
 @Builder

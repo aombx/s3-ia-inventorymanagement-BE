@@ -6,17 +6,23 @@ import nl.fontys.s3.s3iainventorymanagement.business.InventoryService;
 import nl.fontys.s3.s3iainventorymanagement.domain.Inventory;
 import nl.fontys.s3.s3iainventorymanagement.controller.dtos.InventoryDto;
 import nl.fontys.s3.s3iainventorymanagement.controller.mapper.InventoryMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
 @RequestMapping("/inventory")
 @AllArgsConstructor
-@RolesAllowed({"STOCK_MANAGER", "ADMIN"})
-public class InventoryController {
+@RolesAllowed({"STOCK_MANAGER","ADMIN"})
+ public class InventoryController {
+
     private final InventoryService inventoryService;
 
     @GetMapping("/product/{productCode}")
@@ -66,4 +72,28 @@ public class InventoryController {
 
         return ResponseEntity.ok(inventoryDtos);
     }
+
+    @GetMapping("/product/{productCode}/quantity")
+    public ResponseEntity<Integer> getTotalQuantityByProductCode(@PathVariable String productCode) {
+        int totalQuantity = inventoryService.getTotalQuantityByProductCode(productCode);
+        return ResponseEntity.ok(totalQuantity);
+    }
+
+    @GetMapping("/paginated")
+    public ResponseEntity<Page<InventoryDto>> getInventoriesPaginated(
+            @RequestParam(value = "productCode", required = false) String productCode,
+            @RequestParam(value = "location", required = false) String location,
+            @RequestParam(value = "startDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(value = "endDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Inventory> inventoryPage = inventoryService.getInventories(productCode, location, startDate, endDate, pageable);
+        Page<InventoryDto> inventoryDtoPage = inventoryPage.map(InventoryMapper::toDtoFromDomain);
+
+        return ResponseEntity.ok(inventoryDtoPage);
+    }
+
+
 }

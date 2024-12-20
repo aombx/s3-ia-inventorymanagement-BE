@@ -1,6 +1,6 @@
-package nl.fontys.s3.s3iainventorymanagement.presistance;
+package nl.fontys.s3.s3iainventorymanagement.persistence;
 
-import nl.fontys.s3.s3iainventorymanagement.presistance.entity.UserEntity;
+import nl.fontys.s3.s3iainventorymanagement.persistence.entity.UserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

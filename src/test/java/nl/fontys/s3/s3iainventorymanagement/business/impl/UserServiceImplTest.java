@@ -2,8 +2,8 @@ package nl.fontys.s3.s3iainventorymanagement.business.impl;
 
 import nl.fontys.s3.s3iainventorymanagement.domain.User;
 import nl.fontys.s3.s3iainventorymanagement.exception.UserNotFoundException;
-import nl.fontys.s3.s3iainventorymanagement.presistance.UserRepository;
-import nl.fontys.s3.s3iainventorymanagement.presistance.entity.Role;
+import nl.fontys.s3.s3iainventorymanagement.persistence.UserRepository;
+import nl.fontys.s3.s3iainventorymanagement.persistence.entity.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

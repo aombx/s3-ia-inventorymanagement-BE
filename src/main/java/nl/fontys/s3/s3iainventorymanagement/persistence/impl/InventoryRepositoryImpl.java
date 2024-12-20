@@ -1,17 +1,20 @@
-package nl.fontys.s3.s3iainventorymanagement.presistance.impl;
+package nl.fontys.s3.s3iainventorymanagement.persistence.impl;
 
 import lombok.AllArgsConstructor;
 import nl.fontys.s3.s3iainventorymanagement.domain.Inventory;
 import nl.fontys.s3.s3iainventorymanagement.exception.InventoryNotFoundException;
 import nl.fontys.s3.s3iainventorymanagement.exception.ProductNotFoundException;
-import nl.fontys.s3.s3iainventorymanagement.presistance.InventoryJPARepository;
-import nl.fontys.s3.s3iainventorymanagement.presistance.InventoryRepository;
-import nl.fontys.s3.s3iainventorymanagement.presistance.ProductJPARepository;
-import nl.fontys.s3.s3iainventorymanagement.presistance.entity.InventoryEntity;
+import nl.fontys.s3.s3iainventorymanagement.persistence.InventoryJPARepository;
+import nl.fontys.s3.s3iainventorymanagement.persistence.InventoryRepository;
+import nl.fontys.s3.s3iainventorymanagement.persistence.ProductJPARepository;
+import nl.fontys.s3.s3iainventorymanagement.persistence.entity.InventoryEntity;
 import nl.fontys.s3.s3iainventorymanagement.controller.mapper.InventoryMapper;
-import nl.fontys.s3.s3iainventorymanagement.presistance.entity.ProductEntity;
+import nl.fontys.s3.s3iainventorymanagement.persistence.entity.ProductEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -77,5 +80,10 @@ public class InventoryRepositoryImpl implements InventoryRepository {
     @Override
     public boolean existsById(Long id) {
         return inventoryJPARepository.existsById(id);
+    }
+    @Override
+    public Page<Inventory> findPaginatedAndFiltered(String productCode, String location, LocalDate startDate, LocalDate endDate, Pageable pageable) {
+        Page<InventoryEntity> inventoryPage = inventoryJPARepository.findFiltered(productCode, location, startDate, endDate, pageable);
+        return inventoryPage.map(InventoryMapper::toDomainFromEntity);
     }
 }

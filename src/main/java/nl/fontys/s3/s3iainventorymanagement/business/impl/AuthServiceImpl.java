@@ -8,7 +8,7 @@ import nl.fontys.s3.s3iainventorymanagement.controller.dtos.LoginRequest;
 import nl.fontys.s3.s3iainventorymanagement.controller.dtos.LoginResponse;
 import nl.fontys.s3.s3iainventorymanagement.domain.User;
 import nl.fontys.s3.s3iainventorymanagement.exception.AuthenticationException;
-import nl.fontys.s3.s3iainventorymanagement.presistance.UserRepository;
+import nl.fontys.s3.s3iainventorymanagement.persistence.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 

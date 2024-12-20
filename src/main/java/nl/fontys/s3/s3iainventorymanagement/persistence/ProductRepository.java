@@ -1,6 +1,8 @@
-package nl.fontys.s3.s3iainventorymanagement.presistance;
+package nl.fontys.s3.s3iainventorymanagement.persistence;
 
 import nl.fontys.s3.s3iainventorymanagement.domain.Product;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 
 import java.util.List;
@@ -13,4 +15,5 @@ public interface ProductRepository {
     void deleteByCode(String code);
     List<Product> findAll();
     boolean existsByCode(String code);
+    Page<Product> search(String name, String code, Double minPrice, Double maxPrice, Pageable pageable);
 }

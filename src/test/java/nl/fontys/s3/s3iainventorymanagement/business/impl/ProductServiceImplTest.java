@@ -1,9 +1,10 @@
 package nl.fontys.s3.s3iainventorymanagement.business.impl;
 
 import nl.fontys.s3.s3iainventorymanagement.domain.Product;
+import nl.fontys.s3.s3iainventorymanagement.exception.ProductAlreadyExistsException;
 import nl.fontys.s3.s3iainventorymanagement.exception.ProductNotFoundException;
-import nl.fontys.s3.s3iainventorymanagement.presistance.InventoryRepository;
-import nl.fontys.s3.s3iainventorymanagement.presistance.ProductRepository;
+import nl.fontys.s3.s3iainventorymanagement.persistence.InventoryRepository;
+import nl.fontys.s3.s3iainventorymanagement.persistence.ProductRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -56,11 +57,17 @@ class ProductServiceImplTest {
 
     @Test
     void testCreateProduct_DuplicateCode() {
+        // Arrange
         when(productRepository.existsByCode("P001")).thenReturn(true);
 
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> productService.createProduct(product));
+        // Act & Assert
+        ProductAlreadyExistsException exception =
+                assertThrows(ProductAlreadyExistsException.class,
+                        () -> productService.createProduct(product));
+
         assertEquals("Product with code P001 already exists", exception.getMessage());
     }
+
 
     @Test
     void testGetProductByCode_Success() {

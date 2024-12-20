@@ -2,7 +2,7 @@ package nl.fontys.s3.s3iainventorymanagement.controller.mapper;
 
 import nl.fontys.s3.s3iainventorymanagement.controller.dtos.UserDto;
 import nl.fontys.s3.s3iainventorymanagement.domain.User;
-import nl.fontys.s3.s3iainventorymanagement.presistance.entity.UserEntity;
+import nl.fontys.s3.s3iainventorymanagement.persistence.entity.UserEntity;
 
 public class UserMapper {
     public static UserEntity toEntityFromDomain(User user) {

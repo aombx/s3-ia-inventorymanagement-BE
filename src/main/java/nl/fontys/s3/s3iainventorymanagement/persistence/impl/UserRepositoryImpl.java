@@ -1,12 +1,12 @@
-package nl.fontys.s3.s3iainventorymanagement.presistance.impl;
+package nl.fontys.s3.s3iainventorymanagement.persistence.impl;
 
 import lombok.RequiredArgsConstructor;
 import nl.fontys.s3.s3iainventorymanagement.controller.mapper.UserMapper;
 import nl.fontys.s3.s3iainventorymanagement.domain.User;
 import nl.fontys.s3.s3iainventorymanagement.exception.UserNotFoundException;
-import nl.fontys.s3.s3iainventorymanagement.presistance.UserJPARepository;
-import nl.fontys.s3.s3iainventorymanagement.presistance.UserRepository;
-import nl.fontys.s3.s3iainventorymanagement.presistance.entity.UserEntity;
+import nl.fontys.s3.s3iainventorymanagement.persistence.UserJPARepository;
+import nl.fontys.s3.s3iainventorymanagement.persistence.UserRepository;
+import nl.fontys.s3.s3iainventorymanagement.persistence.entity.UserEntity;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;

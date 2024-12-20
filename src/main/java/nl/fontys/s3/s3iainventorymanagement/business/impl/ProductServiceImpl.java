@@ -4,9 +4,13 @@ import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import nl.fontys.s3.s3iainventorymanagement.business.ProductService;
 import nl.fontys.s3.s3iainventorymanagement.domain.Product;
+import nl.fontys.s3.s3iainventorymanagement.exception.ProductAlreadyExistsException;
 import nl.fontys.s3.s3iainventorymanagement.exception.ProductNotFoundException;
-import nl.fontys.s3.s3iainventorymanagement.presistance.InventoryRepository;
-import nl.fontys.s3.s3iainventorymanagement.presistance.ProductRepository;
+import nl.fontys.s3.s3iainventorymanagement.persistence.InventoryRepository;
+import nl.fontys.s3.s3iainventorymanagement.persistence.ProductRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,7 +26,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public Product createProduct(Product product) {
         if (productRepository.existsByCode(product.getCode())) {
-            throw new IllegalArgumentException(
+            throw new ProductAlreadyExistsException(
                     PRODUCT_CODE_MESSAGE + product.getCode() + " already exists");
         }
         return productRepository.save(product);
@@ -55,4 +59,9 @@ public class ProductServiceImpl implements ProductService {
         inventoryRepository.deleteByProductCode(code);
         productRepository.deleteByCode(existingProduct.getCode());
     }
+
+public Page<Product> searchProducts(String name, String code, Double minPrice, Double maxPrice, int page, int size) {
+    Pageable pageable = PageRequest.of(page, size);
+    return productRepository.search(name, code, minPrice, maxPrice, pageable);
+}
 }

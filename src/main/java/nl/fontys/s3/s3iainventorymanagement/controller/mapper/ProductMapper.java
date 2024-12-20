@@ -2,7 +2,7 @@ package nl.fontys.s3.s3iainventorymanagement.controller.mapper;
 
 import nl.fontys.s3.s3iainventorymanagement.domain.Product;
 import nl.fontys.s3.s3iainventorymanagement.controller.dtos.ProductDto;
-import nl.fontys.s3.s3iainventorymanagement.presistance.entity.ProductEntity;
+import nl.fontys.s3.s3iainventorymanagement.persistence.entity.ProductEntity;
 
 import java.util.stream.Collectors;
 
@@ -21,19 +21,17 @@ public class ProductMapper {
                 .description(entity.getDescription())
                 .category(entity.getCategory())
                 .price(entity.getPrice())
-                .inventories(
-                        entity.getInventories() != null
-                                ? entity.getInventories().stream()
-                                .map(InventoryMapper::toDomainFromEntity)
-                                .collect(Collectors.toList())
-                                : null
-                )
+                .inventories(entity.getInventories() != null
+                        ? entity.getInventories().stream()
+                        .map(InventoryMapper::toDomainFromEntity)
+                        .collect(Collectors.toList())
+                        : null)
                 .build();
     }
 
     // Convert Product to ProductEntity
     public static ProductEntity toEntityFromDomain(Product product) {
-        return ProductEntity.builder()
+        ProductEntity productEntity = ProductEntity.builder()
                 .id(product.getId())
                 .code(product.getCode())
                 .name(product.getName())
@@ -41,6 +39,9 @@ public class ProductMapper {
                 .category(product.getCategory())
                 .price(product.getPrice())
                 .build();
+
+        // Avoid cyclic dependencies; don't map inventories back to ProductEntity
+        return productEntity;
     }
 
     // Convert ProductDTO to Product
@@ -52,6 +53,11 @@ public class ProductMapper {
                 .description(dto.getDescription())
                 .category(dto.getCategory())
                 .price(dto.getPrice())
+                .inventories(dto.getInventories() != null
+                        ? dto.getInventories().stream()
+                        .map(InventoryMapper::toDomainFromDto)
+                        .collect(Collectors.toList())
+                        : null)
                 .build();
     }
 
@@ -62,8 +68,8 @@ public class ProductMapper {
                 product.getCode(),
                 product.getName(),
                 product.getPrice(),
-                product.getCategory(),
                 product.getDescription(),
+                product.getCategory(),
                 product.getInventories() != null
                         ? product.getInventories().stream()
                         .map(InventoryMapper::toDtoFromDomain)
