@@ -6,10 +6,11 @@ variables:
 stages:
   - build
   - test
-  - deploy
   - sonarqube
   - analyze
   - sonarqube-vulnerability-report
+  - deploy
+
 
 build:
   stage: build
