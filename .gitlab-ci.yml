@@ -69,9 +69,9 @@ deploy:
   stage: deploy
   script:
     - echo "Creating Docker Container"
-    - if (docker ps -q -f name=s3-ia-inventorymanagement-backend-1) { docker stop s3-ia-inventorymanagement-backend-1 }
-    - if (docker ps -a -q -f name=s3-ia-inventorymanagement-backend-1) { docker rm s3-ia-inventorymanagement-backend-1 }
-    - docker run -d --name s3-ia-inventorymanagement-backend-1 --restart=always -p 8090:8080 s3-ia-inventorymanagement-backend:latest
+    - if (docker ps -q -f name=s3-ia-inventorymanagement-backend) { docker stop s3-ia-inventorymanagement-backend }
+    - if (docker ps -a -q -f name=s3-ia-inventorymanagement-backend) { docker rm s3-ia-inventorymanagement-backend }
+    - docker run -d --name s3-ia-inventorymanagement-backend --restart=always -p 8090:8080 s3-ia-inventorymanagement-backend:latest
 
 
 
