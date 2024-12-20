@@ -34,14 +34,6 @@ sonarqube:
     - ./gradlew sonar
   allow_failure: true
 
-deploy:
-  stage: deploy
-  script:
-    - echo "Creating Docker Container"
-    - if (docker ps -q -f name=inventorymanagement-backend) { docker stop inventorymanagement-backend }
-    - if (docker ps -a -q -f name=inventorymanagement-backend) { docker rm inventorymanagement-backend }
-    - docker run -d --name inventorymanagement-backend --restart=always -p 8090:8080 inventorymanagement-backend
-
 sonarqube-check:
   stage: analyze
   variables:
@@ -70,6 +62,16 @@ sonarqube-vulnerability-report:
     expire_in: 1 day
     reports:
       sast: gl-sast-sonar-report.json
+
+
+deploy:
+  stage: deploy
+  script:
+    - echo "Creating Docker Container"
+    - if (docker ps -q -f name=s3-ia-inventorymanagement-backend-1) { docker stop s3-ia-inventorymanagement-backend-1 }
+    - if (docker ps -a -q -f name=s3-ia-inventorymanagement-backend-1) { docker rm s3-ia-inventorymanagement-backend-1 }
+    - docker run -d --name s3-ia-inventorymanagement-backend-1 --restart=always -p 8090:8080 s3-ia-inventorymanagement-backend:latest
+
 
 
 
