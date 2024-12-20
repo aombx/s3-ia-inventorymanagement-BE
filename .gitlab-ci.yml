@@ -68,10 +68,10 @@ sonarqube-vulnerability-report:
 deploy:
   stage: deploy
   script:
-    - echo "Creating Docker Container"
-    - if (docker ps -q -f name=s3-ia-inventorymanagement-backend) { docker stop s3-ia-inventorymanagement-backend }
-    - if (docker ps -a -q -f name=s3-ia-inventorymanagement-backend) { docker rm s3-ia-inventorymanagement-backend }
-    - docker run -d --name s3-ia-inventorymanagement-backend --restart=always -p 8090:8080 s3-ia-inventorymanagement-backend:latest
+    - echo "Deploying using Docker Compose"
+    - docker-compose down
+    - docker-compose up -d
+
 
 
 
