@@ -36,6 +36,14 @@ public class WebConfig implements WebMvcConfigurer {
                 .allowedHeaders("*") // Allow all headers
                 .allowCredentials(true) // Allow credentials (cookies, authentication)
                 .maxAge(3600); // Set how long the response from a pre-flight request can be cached
+
+        // Explicitly allow WebSocket endpoint
+        registry.addMapping("/ws/**")
+                .allowedOrigins(corsHeaders)
+                .allowCredentials(true)
+                .allowedHeaders("*")
+                .allowedMethods("GET", "POST", "OPTIONS")
+                .maxAge(3600);
     }
 
     private static final String[] SWAGGER_UI_RESOURCES = {
@@ -57,7 +65,7 @@ public class WebConfig implements WebMvcConfigurer {
                 .authorizeHttpRequests(registry -> registry
                         // Allow preflight OPTIONS requests for all endpoints
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        // Allow unauthenticated POST requests for user creation and login
+                        .requestMatchers("/ws/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/users/**", "/auth/login","/products","/inventory").permitAll()
 //                        .requestMatchers(HttpMethod.GET, "/products/**","/inventory/**").permitAll() // Allow GET requests to /products
 //                        .requestMatchers(HttpMethod.PUT, "/products/**","/inventory/**").permitAll() // Allow PUT requests to /products

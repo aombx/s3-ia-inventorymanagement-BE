@@ -1,6 +1,7 @@
 package nl.fontys.s3.s3iainventorymanagement.business.impl;
 
 import lombok.AllArgsConstructor;
+import nl.fontys.s3.s3iainventorymanagement.business.AuthService;
 import nl.fontys.s3.s3iainventorymanagement.config.security.token.AccessToken;
 import nl.fontys.s3.s3iainventorymanagement.config.security.token.AccessTokenEncoder;
 import nl.fontys.s3.s3iainventorymanagement.config.security.token.impl.AccessTokenImpl;
@@ -14,12 +15,13 @@ import org.springframework.stereotype.Service;
 
 @Service
 @AllArgsConstructor
-public class AuthServiceImpl {
+public class AuthServiceImpl implements AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final AccessTokenEncoder accessTokenEncoder;
 
+    @Override
     public LoginResponse login(LoginRequest loginRequest) {
         // Validate user by email instead of username
         User user = userRepository.findByEmail(loginRequest.getUsername()) // Username represents email here

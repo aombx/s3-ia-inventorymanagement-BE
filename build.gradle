@@ -70,6 +70,9 @@ dependencies {
 	// Development tools
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 
+	// WebSocket
+	implementation 'org.springframework.boot:spring-boot-starter-websocket'
+
 	// Jackson for JSON Serialization/Deserialization
 	implementation 'com.fasterxml.jackson.core:jackson-databind'
 
