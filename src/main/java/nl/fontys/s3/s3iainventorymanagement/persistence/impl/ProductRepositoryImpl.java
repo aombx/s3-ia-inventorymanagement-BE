@@ -3,6 +3,7 @@ package nl.fontys.s3.s3iainventorymanagement.persistence.impl;
 import lombok.RequiredArgsConstructor;
 import nl.fontys.s3.s3iainventorymanagement.controller.mapper.ProductMapper;
 import nl.fontys.s3.s3iainventorymanagement.domain.Product;
+import nl.fontys.s3.s3iainventorymanagement.domain.dtos.ProductQuantityDTO;
 import nl.fontys.s3.s3iainventorymanagement.exception.ProductNotFoundException;
 import nl.fontys.s3.s3iainventorymanagement.persistence.ProductJPARepository;
 import nl.fontys.s3.s3iainventorymanagement.persistence.ProductRepository;
@@ -66,9 +67,13 @@ public class ProductRepositoryImpl implements ProductRepository {
 
     @Override
     public Page<Product> search(String name, String code, Double minPrice, Double maxPrice, Pageable pageable) {
-        // Delegate the search to the JPA repository and map the result
         Page<ProductEntity> productEntities = productJPARepository.searchProducts(name, code, minPrice, maxPrice, pageable);
         return productEntities.map(ProductMapper::toDomainFromEntity);
+    }
+
+    @Override
+    public ProductQuantityDTO getProductQuantityByCode(String code) {
+        return productJPARepository.getProductQuantityByCode(code);
     }
 
 }

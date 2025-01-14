@@ -5,5 +5,4 @@ public enum Role {
     ADMIN,
     PRODUCT_MANAGER,
     STOCK_MANAGER
-
 }

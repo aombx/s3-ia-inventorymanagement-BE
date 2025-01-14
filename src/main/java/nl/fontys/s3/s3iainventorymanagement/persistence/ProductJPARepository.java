@@ -8,6 +8,8 @@ import nl.fontys.s3.s3iainventorymanagement.persistence.entity.ProductEntity;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import nl.fontys.s3.s3iainventorymanagement.domain.dtos.ProductQuantityDTO;
+
 
 import java.util.Optional;
 
@@ -30,5 +32,14 @@ public interface ProductJPARepository extends JpaRepository<ProductEntity, Long>
             @Param("minPrice") Double minPrice,
             @Param("maxPrice") Double maxPrice,
             Pageable pageable);
+
+    @Query("SELECT new nl.fontys.s3.s3iainventorymanagement.domain.dtos.ProductQuantityDTO(p.code, SUM(i.quantity)) " +
+            "FROM ProductEntity p " +
+            "JOIN InventoryEntity i ON i.product.id = p.id " +
+            "WHERE p.code = :code " +
+            "GROUP BY p.code")
+    ProductQuantityDTO getProductQuantityByCode(@Param("code") String code);
+
+
 }
 

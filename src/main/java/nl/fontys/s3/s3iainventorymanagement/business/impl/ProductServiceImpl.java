@@ -3,7 +3,9 @@ package nl.fontys.s3.s3iainventorymanagement.business.impl;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import nl.fontys.s3.s3iainventorymanagement.business.ProductService;
+import nl.fontys.s3.s3iainventorymanagement.domain.Inventory;
 import nl.fontys.s3.s3iainventorymanagement.domain.Product;
+import nl.fontys.s3.s3iainventorymanagement.domain.dtos.ProductQuantityDTO;
 import nl.fontys.s3.s3iainventorymanagement.exception.ProductAlreadyExistsException;
 import nl.fontys.s3.s3iainventorymanagement.exception.ProductNotFoundException;
 import nl.fontys.s3.s3iainventorymanagement.persistence.InventoryRepository;
@@ -59,9 +61,15 @@ public class ProductServiceImpl implements ProductService {
         inventoryRepository.deleteByProductCode(code);
         productRepository.deleteByCode(existingProduct.getCode());
     }
+    @Override
+    public Page<Product> searchProducts(String name, String code, Double minPrice, Double maxPrice, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return productRepository.search(name, code, minPrice, maxPrice, pageable);
+    }
+    @Override
+    public ProductQuantityDTO getTotalQuantity(String code) {
+        return productRepository.getProductQuantityByCode(code);
+    }
 
-public Page<Product> searchProducts(String name, String code, Double minPrice, Double maxPrice, int page, int size) {
-    Pageable pageable = PageRequest.of(page, size);
-    return productRepository.search(name, code, minPrice, maxPrice, pageable);
-}
+
 }

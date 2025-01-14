@@ -5,6 +5,7 @@ import nl.fontys.s3.s3iainventorymanagement.business.ProductService;
 import nl.fontys.s3.s3iainventorymanagement.controller.mapper.ProductMapper;
 import nl.fontys.s3.s3iainventorymanagement.domain.Product;
 import nl.fontys.s3.s3iainventorymanagement.controller.dtos.ProductDto;
+import nl.fontys.s3.s3iainventorymanagement.domain.dtos.ProductQuantityDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -75,5 +76,11 @@ public class ProductController {
         Page<Product> productPage = service.searchProducts(name, code, minPrice, maxPrice, page, size);
         Page<ProductDto> productDtoPage = productPage.map(ProductMapper::toDtoFromDomain);
         return ResponseEntity.ok(productDtoPage);
+    }
+    @PreAuthorize("hasRole('STOCK_MANAGER') or hasRole('PRODUCT_MANAGER') or hasRole('ADMIN')")
+    @GetMapping("/{code}/quantity")
+    public ResponseEntity<ProductQuantityDTO> getTotalQuantity(@PathVariable String code) {
+        ProductQuantityDTO totalQuantity = service.getTotalQuantity(code);
+        return ResponseEntity.ok(totalQuantity);
     }
 }
