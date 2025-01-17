@@ -1,0 +1,104 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.3.4'
+	id 'io.spring.dependency-management' version '1.1.6'
+	id "org.sonarqube" version "5.1.0.4882"
+	id 'jacoco'
+}
+
+group = 'nl.fontys.s3'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+}
+
+
+sonar {
+	properties {
+		property "sonar.projectKey", "Inventory-Management-Backend"
+		property "sonar.projectName", "Inventory Management Backend"
+		property "sonar.host.url", "http://localhost:9000"
+		property "sonar.token", "sqp_56e49fd579f134842d7f45237c01d12707d33ff6"
+
+		property "sonar.exclusions", """
+            src/test/**,
+            src/main/java/nl/fontys/s3/s3iainventorymanagement/config/**,
+            src/main/java/nl/fontys/s3/s3iainventorymanagement/controller/**,
+            src/main/java/nl/fontys/s3/s3iainventorymanagement/persistence/**
+        """
+
+		property "sonar.coverage.jacoco.xmlReportPaths", "$buildDir/reports/jacoco/test/jacocoTestReport.xml"
+	}
+}
+
+jacocoTestReport {
+	reports {
+		xml.required = true
+		html.required = false
+	}
+}
+
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	// Spring Boot Web and JPA
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+	// MySQL Database Connector
+	implementation 'mysql:mysql-connector-java:8.0.33'
+
+	// Lombok
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+
+	// Development tools
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+	// WebSocket
+	implementation 'org.springframework.boot:spring-boot-starter-websocket'
+
+	// Jackson for JSON Serialization/Deserialization
+	implementation 'com.fasterxml.jackson.core:jackson-databind'
+
+	// Spring Validation
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
+
+
+
+	// Testing Dependencies
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.mockito:mockito-core:5.4.0'
+	testImplementation 'org.mockito:mockito-junit-jupiter:5.4.0'
+	testImplementation 'org.mockito:mockito-core:5.4.0'
+	testImplementation 'org.mockito:mockito-junit-jupiter:5.4.0'
+	testImplementation 'com.h2database:h2'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	testImplementation 'org.springframework.security:spring-security-test'
+
+	// Optional: Spring Test context
+	testImplementation 'org.springframework:spring-test'
+
+	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
+	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
+}
+
+
+
+tasks.named('test') {
+	useJUnitPlatform()
+}

@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  s3-ia-inventorymanagement-backend:
+    image: s3-ia-inventorymanagement-backend:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8090:8080" # Maps localhost:8090 to container's 8080
+    depends_on:
+      s3-ia-inventorymanagement-db:
+        condition: service_healthy
+    environment:
+      SPRING_APPLICATION_NAME: S3-IA-InventoryManagement
+      CORSHEADER: http://localhost:5173
+      SPRING_DATASOURCE_URL: jdbc:mysql://s3-ia-inventorymanagement-db:3306/inventorymanagement
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: AbdullahFontys123
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_SHOW_SQL: "true"
+      SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL: "true"
+      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.MySQL8Dialect
+      JWT_SECRET: E91E158E4C6656F68B1B5D1C316766DE98D2AD6EF3BFB44F78E9CFCDF5
+    restart: unless-stopped
+    networks:
+      - s3-ia-inventorymanagement-network
+
+  s3-ia-inventorymanagement-db:
+    image: mysql:8.0.33
+    container_name: s3-ia-inventorymanagement-db
+    environment:
+      MYSQL_ROOT_PASSWORD: AbdullahFontys123
+      MYSQL_DATABASE: inventorymanagement
+    ports:
+      - "3307:3306" # Maps localhost:3307 to container's 3306
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - s3-ia-inventorymanagement-network
+
+networks:
+  s3-ia-inventorymanagement-network:
+    driver: bridge
+
+volumes:
+  db_data:
