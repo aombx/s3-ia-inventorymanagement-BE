@@ -20,11 +20,11 @@ import java.util.List;
 @RestController
 @RequestMapping("/inventory")
 @AllArgsConstructor
-@RolesAllowed({"STOCK_MANAGER","ADMIN"})
  public class InventoryController {
 
     private final InventoryService inventoryService;
 
+    @RolesAllowed({"PRODUCT_MANAGER","STOCK_MANAGER","ADMIN"})
     @GetMapping("/product/{productCode}")
     public ResponseEntity<List<InventoryDto>> getInventoriesByProductCode(@PathVariable String productCode) {
         List<Inventory> inventories = inventoryService.getInventoriesByProductCode(productCode);
@@ -36,7 +36,7 @@ import java.util.List;
     }
 
 
-
+    @RolesAllowed({"STOCK_MANAGER","ADMIN"})
     @PostMapping()
     public ResponseEntity<InventoryDto> addInventory(@RequestBody InventoryDto inventoryDto) {
         Inventory inventory = InventoryMapper.toDomainFromDto(inventoryDto);
@@ -44,6 +44,7 @@ import java.util.List;
         return ResponseEntity.status(HttpStatus.CREATED).body(InventoryMapper.toDtoFromDomain(inventory));
     }
 
+    @RolesAllowed({"STOCK_MANAGER","ADMIN"})
     @PutMapping("/{id}")
     public ResponseEntity<InventoryDto> updateInventory(@PathVariable long id, @RequestBody InventoryDto inventoryDto) {
         Inventory inventory = InventoryMapper.toDomainFromDto(inventoryDto);
@@ -51,18 +52,21 @@ import java.util.List;
         return ResponseEntity.ok(InventoryMapper.toDtoFromDomain(inventory));
     }
 
+    @RolesAllowed({"STOCK_MANAGER","ADMIN"})
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteInventory(@PathVariable long id) {
         inventoryService.deleteInventory(id);
         return ResponseEntity.noContent().build();
     }
 
+    @RolesAllowed({"STOCK_MANAGER","ADMIN"})
     @DeleteMapping("/product/{productCode}")
     public ResponseEntity<Void> deleteInventoriesByProductCode(@PathVariable String productCode) {
         inventoryService.deleteInventoriesByProductCode(productCode);
         return ResponseEntity.noContent().build();
     }
 
+    @RolesAllowed({"PRODUCT_MANAGER","STOCK_MANAGER","ADMIN"})
     @GetMapping
     public ResponseEntity<List<InventoryDto>> getAllInventory() {
         List<Inventory> inventoryList = inventoryService.getAllInventory();
@@ -79,6 +83,7 @@ import java.util.List;
         return ResponseEntity.ok(totalQuantity);
     }
 
+    @RolesAllowed({"PRODUCT_MANAGER","STOCK_MANAGER","ADMIN"})
     @GetMapping("/paginated")
     public ResponseEntity<Page<InventoryDto>> getInventoriesPaginated(
             @RequestParam(value = "productCode", required = false) String productCode,

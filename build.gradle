@@ -26,11 +26,9 @@ sonar {
 	properties {
 		property "sonar.projectKey", "Inventory-Management-Backend"
 		property "sonar.projectName", "Inventory Management Backend"
-		//property "sonar.qualitygate.wait", true
 		property "sonar.host.url", "http://localhost:9000"
 		property "sonar.token", "sqp_56e49fd579f134842d7f45237c01d12707d33ff6"
 
-		// Specify exclusions (controllers, persistence, config files, and tests)
 		property "sonar.exclusions", """
             src/test/**,
             src/main/java/nl/fontys/s3/s3iainventorymanagement/config/**,
@@ -38,15 +36,14 @@ sonar {
             src/main/java/nl/fontys/s3/s3iainventorymanagement/persistence/**
         """
 
-		// Specify where to look for JaCoCo XML reports
 		property "sonar.coverage.jacoco.xmlReportPaths", "$buildDir/reports/jacoco/test/jacocoTestReport.xml"
 	}
 }
 
 jacocoTestReport {
 	reports {
-		xml.required = true  // Required for SonarQube
-		html.required = false // Optional (useful for local debugging)
+		xml.required = true
+		html.required = false 
 	}
 }
 

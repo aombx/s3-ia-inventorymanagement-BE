@@ -14,4 +14,6 @@ public interface UserService {
     List<User> getUsers();
 
     void deleteUser(String email);
+
+    void updatePassword(String email, String oldPassword, String newPassword);
 }

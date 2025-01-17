@@ -32,7 +32,7 @@ public class WebConfig implements WebMvcConfigurer {
 
         registry.addMapping("/**") // Allow CORS for all endpoints
                 .allowedOrigins(corsHeaders) // Set allowed origins
-                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // Set allowed HTTP methods
+                .allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS") // Set allowed HTTP methods
                 .allowedHeaders("*") // Allow all headers
                 .allowCredentials(true) // Allow credentials (cookies, authentication)
                 .maxAge(3600); // Set how long the response from a pre-flight request can be cached
