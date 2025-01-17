@@ -56,7 +56,7 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new UserNotFoundException(email));
 
         if (!passwordEncoder.matches(oldPassword, existingUser.getPassword())) {
-            throw new InvalidCredentialsException(HttpStatus.BAD_REQUEST, "Current password is incorrect");
+            throw new InvalidCredentialsException("Current password is incorrect");
         }
 
         String hashedPassword = passwordEncoder.encode(newPassword);
