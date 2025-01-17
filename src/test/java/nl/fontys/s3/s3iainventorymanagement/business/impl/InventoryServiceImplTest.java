@@ -11,6 +11,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 
 import java.util.List;
@@ -194,4 +196,43 @@ class InventoryServiceImplTest {
 
         verify(inventoryRepository, never()).deleteByProductCode(anyString());
     }
+    @Test
+    void testGetTotalQuantityByProductCode_Success() {
+        // Arrange
+        when(productRepository.existsByCode("P001")).thenReturn(true);
+        when(inventoryRepository.findByProductCode("P001")).thenReturn(List.of(inventory1, inventory2));
+
+        // Act
+        int totalQuantity = inventoryService.getTotalQuantityByProductCode("P001");
+
+        // Assert
+        assertEquals(150, totalQuantity);  // 100 + 50 = 150
+        verify(inventoryRepository, times(1)).findByProductCode("P001");
+    }
+
+    @Test
+    void testGetTotalQuantityByProductCode_ProductNotFound() {
+        // Arrange
+        when(productRepository.existsByCode("P001")).thenReturn(false);
+
+        // Act & Assert
+        assertThrows(ProductNotFoundException.class, () -> inventoryService.getTotalQuantityByProductCode("P001"));
+        verify(inventoryRepository, never()).findByProductCode(anyString());
+    }
+
+    @Test
+    void testGetInventories_Paginated() {
+        // Arrange
+        Pageable pageable = mock(Pageable.class);
+        when(inventoryRepository.findPaginatedAndFiltered("P001", "Warehouse A", null, null, pageable))
+                .thenReturn(mock(Page.class));
+
+        // Act
+        Page<Inventory> page = inventoryService.getInventories("P001", "Warehouse A", null, null, pageable);
+
+        // Assert
+        assertNotNull(page);
+        verify(inventoryRepository, times(1)).findPaginatedAndFiltered("P001", "Warehouse A", null, null, pageable);
+    }
+
 }

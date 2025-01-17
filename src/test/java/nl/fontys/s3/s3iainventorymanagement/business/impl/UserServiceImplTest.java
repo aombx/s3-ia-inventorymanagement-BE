@@ -1,6 +1,7 @@
 package nl.fontys.s3.s3iainventorymanagement.business.impl;
 
 import nl.fontys.s3.s3iainventorymanagement.domain.User;
+import nl.fontys.s3.s3iainventorymanagement.exception.InvalidCredentialsException;
 import nl.fontys.s3.s3iainventorymanagement.exception.UserNotFoundException;
 import nl.fontys.s3.s3iainventorymanagement.persistence.UserRepository;
 import nl.fontys.s3.s3iainventorymanagement.persistence.entity.Role;
@@ -105,5 +106,37 @@ class UserServiceImplTest {
         userService.deleteUser("test@example.com");
 
         verify(userRepository).deleteByEmail("test@example.com");
+    }
+
+    @Test
+    void testUpdatePassword_Success() {
+        when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("oldPassword", "password")).thenReturn(true);
+        when(passwordEncoder.encode("newPassword")).thenReturn("encodedNewPassword");
+        when(userRepository.save(any(User.class))).thenReturn(user);
+
+        userService.updatePassword("test@example.com", "oldPassword", "newPassword");
+
+        verify(userRepository).save(any(User.class));
+        assertEquals("encodedNewPassword", user.getPassword());
+    }
+
+    @Test
+    void testUpdatePassword_UserNotFound() {
+        when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.empty());
+
+        assertThrows(UserNotFoundException.class, () -> userService.updatePassword("test@example.com", "oldPassword", "newPassword"));
+    }
+
+    @Test
+    void testUpdatePassword_InvalidOldPassword() {
+        when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("wrongOldPassword", "password")).thenReturn(false);
+
+        InvalidCredentialsException exception = assertThrows(InvalidCredentialsException.class, () ->
+                userService.updatePassword("test@example.com", "wrongOldPassword", "newPassword")
+        );
+
+        assertEquals("Current password is incorrect", exception.getMessage());
     }
 }

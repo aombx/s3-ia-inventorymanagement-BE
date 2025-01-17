@@ -1,6 +1,7 @@
 package nl.fontys.s3.s3iainventorymanagement.business.impl;
 
 import nl.fontys.s3.s3iainventorymanagement.domain.Product;
+import nl.fontys.s3.s3iainventorymanagement.domain.dtos.ProductQuantityDTO;
 import nl.fontys.s3.s3iainventorymanagement.exception.ProductAlreadyExistsException;
 import nl.fontys.s3.s3iainventorymanagement.exception.ProductNotFoundException;
 import nl.fontys.s3.s3iainventorymanagement.persistence.InventoryRepository;
@@ -11,6 +12,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -139,5 +143,35 @@ class ProductServiceImplTest {
         // Verify that no delete operations are performed
         verify(inventoryRepository, never()).deleteByProductCode(anyString());
         verify(productRepository, never()).deleteByCode(anyString());
+    }
+
+    @Test
+    void testSearchProducts_Success() {
+        // Arrange
+        Pageable pageable = PageRequest.of(0, 10);
+        when(productRepository.search("Sample", "P001", 50.0, 150.0, pageable))
+                .thenReturn(mock(Page.class));
+
+        // Act
+        Page<Product> products = productService.searchProducts("Sample", "P001", 50.0, 150.0, 0, 10);
+
+        // Assert
+        assertNotNull(products);
+        verify(productRepository).search("Sample", "P001", 50.0, 150.0, pageable);
+    }
+
+    @Test
+    void testGetTotalQuantity_Success() {
+        // Arrange
+        ProductQuantityDTO productQuantityDTO = new ProductQuantityDTO("P001", 100L);
+        when(productRepository.getProductQuantityByCode("P001")).thenReturn(productQuantityDTO);
+
+        // Act
+        ProductQuantityDTO result = productService.getTotalQuantity("P001");
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(100L, result.getTotalQuantity());
+        verify(productRepository).getProductQuantityByCode("P001");
     }
 }

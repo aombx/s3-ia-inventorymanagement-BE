@@ -43,7 +43,7 @@ sonar {
 jacocoTestReport {
 	reports {
 		xml.required = true
-		html.required = false 
+		html.required = false
 	}
 }
 
